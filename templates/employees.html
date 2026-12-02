@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Сотрудники и роли — Кондитерская</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div>
+                <a href="{{ url_for('index') }}" class="back-link">← К списку заказов</a>
+                <h1>Сотрудники и должности</h1>
+            </div>
+            <div class="user-panel">
+                <span><strong>{{ session.user_name }}</strong> ({{ session.position_name }})</span>
+                <a href="{{ url_for('logout') }}" class="btn-logout">Выйти</a>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Справочник должностей -->
+        <div class="info-card" style="margin-bottom: 20px;">
+            <h3>Должности (роли в системе)</h3>
+            <div class="categories-wrap" style="margin-bottom: 12px;">
+                {% for pos in positions %}
+                    <div class="category-chip" title="{{ pos.duty or 'Обязанности не указаны' }}">
+                        <span><strong>{{ pos.name }}</strong> (ID: {{ pos.id }})</span>
+                    </div>
+                {% endfor %}
+            </div>
+            <form method="POST" action="{{ url_for('position_add') }}" style="display: flex; gap: 10px; max-width: 650px;">
+                <input type="text" name="name" class="form-control" placeholder="Новая должность *" required>
+                <input type="text" name="duty" class="form-control" placeholder="Обязанности (необязательно)">
+                <button type="submit" class="btn-secondary" style="white-space: nowrap;">+ Должность</button>
+            </form>
+        </div>
+
+        <!-- Форма добавления сотрудника -->
+        <div class="info-card" style="margin-bottom: 25px;">
+            <h3>Добавить сотрудника</h3>
+            <form method="POST" action="{{ url_for('employee_add') }}" class="employee-form">
+                <input type="text" name="full_name" class="form-control" placeholder="ФИО *" required>
+                <input type="text" name="phone" class="form-control" placeholder="Телефон (логин) *" required>
+                <input type="email" name="email" class="form-control" placeholder="Email (логин)">
+                <select name="position_id" class="form-control" required>
+                    <option value="">-- Роль * --</option>
+                    {% for pos in positions %}
+                        <option value="{{ pos.id }}">{{ pos.name }}</option>
+                    {% endfor %}
+                </select>
+                <input type="password" name="password" class="form-control" placeholder="Пароль *" required>
+                <input type="text" name="address" class="form-control" placeholder="Адрес">
+                <button type="submit" class="btn-small" style="white-space: nowrap;">+ Добавить</button>
+            </form>
+        </div>
+
+        <!-- Таблица сотрудников -->
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>ФИО</th>
+                    <th>Должность</th>
+                    <th>Телефон</th>
+                    <th>Email</th>
+                    <th>Заказов</th>
+                    <th style="width: 170px;">Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for emp in employees %}
+                <tr>
+                    <td>{{ emp.id }}</td>
+                    <td><strong>{{ emp.full_name }}</strong></td>
+                    <td>{{ emp.position_name }}</td>
+                    <td>{{ emp.phone }}</td>
+                    <td>{{ emp.email or '—' }}</td>
+                    <td>{{ emp.orders_count }}</td>
+                    <td>
+                        <div style="display: flex; gap: 6px;">
+                            <a href="{{ url_for('employee_edit', emp_id=emp.id) }}" class="btn-secondary" style="padding: 4px 8px; text-decoration: none;">Изменить</a>
+                            <form method="POST" action="{{ url_for('employee_delete', emp_id=emp.id) }}" onsubmit="return confirm('Удалить сотрудника {{ emp.full_name }}?');">
+                                <button type="submit" class="btn-remove" style="padding: 5px 8px;">Удалить</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Редактирование сотрудника — Кондитерская</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container" style="max-width: 600px;">
+        <header>
+            <div>
+                <a href="{{ url_for('employees_list') }}" class="back-link">← К списку сотрудников</a>
+                <h1>Редактирование сотрудника #{{ employee.id }}</h1>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST">
+            <div class="form-group">
+                <label for="full_name">ФИО *</label>
+                <input type="text" id="full_name" name="full_name" class="form-control" value="{{ employee.full_name }}" required>
+            </div>
+            <div class="form-group">
+                <label for="position_id">Должность (роль) *</label>
+                <select id="position_id" name="position_id" class="form-control" required>
+                    {% for pos in positions %}
+                        <option value="{{ pos.id }}" {% if pos.id == employee.position_id %}selected{% endif %}>{{ pos.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="phone">Телефон (логин) *</label>
+                <input type="text" id="phone" name="phone" class="form-control" value="{{ employee.phone }}" required>
+            </div>
+            <div class="form-group">
+                <label for="email">Email (логин)</label>
+                <input type="email" id="email" name="email" class="form-control" value="{{ employee.email or '' }}">
+            </div>
+            <div class="form-group">
+                <label for="address">Адрес</label>
+                <input type="text" id="address" name="address" class="form-control" value="{{ employee.address or '' }}">
+            </div>
+            <div class="form-group">
+                <label for="password">Новый пароль (оставьте пустым, чтобы не менять)</label>
+                <input type="password" id="password" name="password" class="form-control" placeholder="Введите новый пароль при необходимости">
+            </div>
+            <button type="submit" class="btn-primary">Сохранить изменения</button>
+        </form>
+    </div>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Заказ #{{ order.id }} — Кондитерская</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div>
+                <a href="{{ url_for('index') }}" class="back-link">← К списку заказов</a>
+                <h1>Заказ #{{ order.id }}</h1>
+            </div>
+            <div class="user-panel">
+                <span><strong>{{ session.user_name }}</strong> ({{ session.position_name }})</span>
+                <a href="{{ url_for('logout') }}" class="btn-logout">Выйти</a>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="order-grid">
+            <div class="info-card">
+                <h3>Информация о клиенте</h3>
+                <p><strong>ФИО:</strong> {{ order.customer_name }}</p>
+                <p><strong>Телефон:</strong> {{ order.customer_phone }}</p>
+                <p><strong>Адрес:</strong> {{ order.customer_address or 'Самовывоз / не указан' }}</p>
+            </div>
+
+            <div class="info-card">
+                <h3>Детали и оплата</h3>
+                <p><strong>Создан:</strong> {{ order.created_at.strftime('%d.%m.%Y %H:%M') }}</p>
+                <p><strong>Срок сдачи:</strong> {{ order.due_date.strftime('%d.%m.%Y %H:%M') }}</p>
+                <p><strong>Исполнители:</strong> {{ order.employees }}</p>
+                <p><strong>Предоплата:</strong> {{ order.prepayment }} ₽ | <strong>Остаток:</strong> {{ order.payment }} ₽</p>
+                <p><strong>Итоговая сумма:</strong> <span class="total-badge">{{ order.total_amount }} ₽</span></p>
+            </div>
+        </div>
+
+        <div class="status-bar">
+            <form method="POST" class="status-form">
+                <label for="status"><strong>Текущий статус:</strong></label>
+                <select name="status" id="status">
+                    {% set statuses = [
+                        ('New', 'Новый (New)'),
+                        ('InProgress', 'В работе (InProgress)'),
+                        ('Ready', 'Готов (Ready)'),
+                        ('Completed', 'Выполнен (Completed)'),
+                        ('Cancelled', 'Отменён (Cancelled)')
+                    ] %}
+                    {% for code, label in statuses %}
+                        <option value="{{ code }}" {% if order.status == code %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn-small">Сохранить статус</button>
+            </form>
+            {% if session.is_admin %}
+            <div style="margin-left: auto; display: flex; gap: 10px;">
+                <a href="{{ url_for('order_edit', order_id=order.id) }}" class="btn-secondary" style="text-decoration: none;">Редактировать заказ</a>
+                <form method="POST" action="{{ url_for('order_delete', order_id=order.id) }}" onsubmit="return confirm('Вы уверены, что хотите безвозвратно удалить заказ #{{ order.id }}?');">
+                    <button type="submit" class="btn-remove" style="padding: 8px 14px;">Удалить заказ</button>
+                </form>
+            </div>
+            {% endif %}
+
+        </div>
+
+        <h3>Состав заказа</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Изделие</th>
+                    <th>Вес (г)</th>
+                    <th>Цена за шт.</th>
+                    <th>Кол-во</th>
+                    <th>Сумма</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>{{ item.product_name }}</td>
+                    <td>{{ item.weight }} г</td>
+                    <td>{{ item.unit_price }} ₽</td>
+                    <td>{{ item.quantity }} шт.</td>
+                    <td><strong>{{ item.subtotal }} ₽</strong></td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" style="text-align: center;">В заказе нет позиций</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

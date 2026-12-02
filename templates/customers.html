@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Клиенты — Кондитерская</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div>
+                <a href="{{ url_for('index') }}" class="back-link">← К списку заказов</a>
+                <h1>База клиентов</h1>
+            </div>
+            <div class="user-panel">
+                <span><strong>{{ session.user_name }}</strong> ({{ session.position_name }})</span>
+                <a href="{{ url_for('logout') }}" class="btn-logout">Выйти</a>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% if session.is_admin %}
+        <div class="info-card" style="margin-bottom: 25px;">
+            <h3>Добавить нового клиента</h3>
+            <form method="POST" action="{{ url_for('customer_add') }}" class="inline-form">
+                <input type="text" name="full_name" class="form-control" placeholder="ФИО клиента *" required>
+                <input type="text" name="phone" class="form-control" placeholder="Телефон *" required>
+                <input type="email" name="email" class="form-control" placeholder="Email (необязательно)">
+                <input type="text" name="address" class="form-control" placeholder="Адрес доставки">
+                <button type="submit" class="btn-small" style="white-space: nowrap;">+ Добавить</button>
+            </form>
+        </div>
+        {% endif %}
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>ФИО</th>
+                    <th>Телефон</th>
+                    <th>Email</th>
+                    <th>Адрес</th>
+                    <th>Заказов</th>
+                    {% if session.is_admin %}
+                        <th style="width: 170px;">Действия</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in customers %}
+                <tr>
+                    <td>{{ c.id }}</td>
+                    <td><strong>{{ c.full_name }}</strong></td>
+                    <td>{{ c.phone }}</td>
+                    <td>{{ c.email or '—' }}</td>
+                    <td>{{ c.address or '—' }}</td>
+                    <td>{{ c.orders_count }}</td>
+                    {% if session.is_admin %}
+                    <td>
+                        <div style="display: flex; gap: 6px;">
+                            <a href="{{ url_for('customer_edit', customer_id=c.id) }}" class="btn-secondary" style="padding: 4px 8px; text-decoration: none;">Изменить</a>
+                            <form method="POST" action="{{ url_for('customer_delete', customer_id=c.id) }}" onsubmit="return confirm('Удалить клиента {{ c.full_name }}?');">
+                                <button type="submit" class="btn-remove" style="padding: 5px 8px;">Удалить</button>
+                            </form>
+                        </div>
+                    </td>
+                    {% endif %}
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" style="text-align: center;">Список клиентов пуст</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

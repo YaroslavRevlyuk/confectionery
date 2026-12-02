@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кондитерские изделия — Кондитерская</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div>
+                <a href="{{ url_for('index') }}" class="back-link">← К списку заказов</a>
+                <h1>Кондитерские изделия и категории</h1>
+            </div>
+            <div class="user-panel">
+                <span><strong>{{ session.user_name }}</strong> ({{ session.position_name }})</span>
+                <a href="{{ url_for('logout') }}" class="btn-logout">Выйти</a>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Блок категорий -->
+        <div class="info-card" style="margin-bottom: 20px;">
+            <h3>Категории изделий</h3>
+            <div class="categories-wrap">
+                {% for cat in categories %}
+                    <div class="category-chip">
+                        <span>{{ cat.name }} ({{ cat.products_count }})</span>
+                        {% if session.is_admin %}
+                            <form method="POST" action="{{ url_for('category_delete', category_id=cat.id) }}" style="display:inline;" onsubmit="return confirm('Удалить категорию «{{ cat.name }}»?');">
+                                <button type="submit" class="chip-del" title="Удалить категорию">✕</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+
+            {% if session.is_admin %}
+            <form method="POST" action="{{ url_for('category_add') }}" style="display: flex; gap: 10px; margin-top: 12px; max-width: 400px;">
+                <input type="text" name="name" class="form-control" placeholder="Новая категория..." required>
+                <button type="submit" class="btn-secondary" style="white-space: nowrap;">+ Категория</button>
+            </form>
+            {% endif %}
+        </div>
+
+        <!-- Форма добавления изделия для администратора -->
+        {% if session.is_admin %}
+        <div class="info-card" style="margin-bottom: 25px;">
+            <h3>Добавить кондитерское изделие</h3>
+            <form method="POST" action="{{ url_for('product_add') }}" class="product-form">
+                <input type="text" name="name" class="form-control" placeholder="Название *" required>
+                <select name="category_id" class="form-control" required>
+                    <option value="">-- Категория * --</option>
+                    {% for cat in categories %}
+                        <option value="{{ cat.id }}">{{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+                <input type="number" name="weight" class="form-control" placeholder="Вес (г) *" min="1" required>
+                <input type="number" name="quantity" class="form-control" placeholder="Остаток (шт) *" min="0" value="1" required>
+                <input type="number" step="0.01" name="price" class="form-control" placeholder="Цена (₽) *" min="0" required>
+                <input type="text" name="comment" class="form-control" placeholder="Описание / состав">
+                <button type="submit" class="btn-small" style="white-space: nowrap;">+ Добавить</button>
+            </form>
+        </div>
+        {% endif %}
+
+        <!-- Таблица изделий -->
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Название</th>
+                    <th>Категория</th>
+                    <th>Вес</th>
+                    <th>Остаток</th>
+                    <th>Цена</th>
+                    <th>Комментарий</th>
+                    {% if session.is_admin %}
+                        <th style="width: 170px;">Действия</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in products %}
+                <tr>
+                    <td>{{ p.id }}</td>
+                    <td><strong>{{ p.name }}</strong></td>
+                    <td>{{ p.category_name }}</td>
+                    <td>{{ p.weight }} г</td>
+                    <td>{{ p.quantity }} шт.</td>
+                    <td><strong>{{ p.price }} ₽</strong></td>
+                    <td>{{ p.comment or '—' }}</td>
+                    {% if session.is_admin %}
+                    <td>
+                        <div style="display: flex; gap: 6px;">
+                            <a href="{{ url_for('product_edit', product_id=p.id) }}" class="btn-secondary" style="padding: 4px 8px; text-decoration: none;">Изменить</a>
+                            <form method="POST" action="{{ url_for('product_delete', product_id=p.id) }}" onsubmit="return confirm('Удалить изделие «{{ p.name }}»?');">
+                                <button type="submit" class="btn-remove" style="padding: 5px 8px;">Удалить</button>
+                            </form>
+                        </div>
+                    </td>
+                    {% endif %}
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" style="text-align: center;">Каталог изделий пуст</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

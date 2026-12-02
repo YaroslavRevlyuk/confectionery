@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Учёт заказов кондитерской</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div>
+                <h1>Управление заказами</h1>
+                <span class="role-badge">
+                    {% if session.is_admin %}Режим: Администратор (все заказы){% else %}Режим: Сотрудник (мои заказы){% endif %}
+                </span>
+            </div>
+            <div class="user-panel">
+                <a href="{{ url_for('products_list') }}" class="btn-secondary">Изделия</a>
+                <a href="{{ url_for('customers_list') }}" class="btn-secondary">Клиенты</a>
+                {% if session.is_admin %}
+                    <a href="{{ url_for('employees_list') }}" class="btn-secondary">Сотрудники</a>
+                    <a href="{{ url_for('create_order') }}" class="btn-small">+ Новый заказ</a>
+                {% endif %}
+                <span><strong>{{ session.user_name }}</strong> ({{ session.position_name }})</span>
+                <a href="{{ url_for('logout') }}" class="btn-logout">Выйти</a>
+            </div>
+        </header>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>№</th>
+                    <th>Клиент</th>
+                    <th>Телефон</th>
+                    <th>Срок сдачи</th>
+                    <th>Статус</th>
+                    <th>Сотрудники</th>
+                    <th>Предоплата</th>
+                    <th>Остаток</th>
+                    <th>Итого</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td>#{{ order.id }}</td>
+                    <td>{{ order.customer_name }}</td>
+                    <td>{{ order.customer_phone }}</td>
+                    <td>{{ order.due_date.strftime('%d.%m.%Y %H:%M') }}</td>
+                    <td><span class="status status-{{ order.status }}">{{ order.status }}</span></td>
+                    <td>{{ order.employees }}</td>
+                    <td>{{ order.prepayment }} ₽</td>
+                    <td>{{ order.payment }} ₽</td>
+                    <td><strong>{{ order.total_amount }} ₽</strong></td>
+                    <td><a href="{{ url_for('order_detail', order_id=order.id) }}" class="btn-small">Открыть</a></td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="10" style="text-align: center;">Заказов пока нет</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>
